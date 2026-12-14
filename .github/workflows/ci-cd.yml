@@ -32,20 +32,11 @@ jobs:
           node --check js/app.js
           node --check js/questions.js
 
-  deploy:
-    name: GitHub Pages へデプロイ
+  build:
+    name: 公開用ファイルの作成
     needs: test
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    concurrency:
-      group: pages
-      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v7
       - uses: actions/configure-pages@v6
@@ -57,5 +48,22 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+
+  # アップロードとデプロイを別ジョブにする（同じジョブだと直後のデプロイが
+  # 成果物をまだ見つけられないことがあり、再実行時は同名の成果物が重複する）
+  deploy:
+    name: GitHub Pages へデプロイ
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v5
