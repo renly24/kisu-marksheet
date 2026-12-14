@@ -1,5 +1,9 @@
 # 基数変換マーク演習
 
+[![CI/CD](https://github.com/renly24/kisu-marksheet/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/renly24/kisu-marksheet/actions/workflows/ci-cd.yml)
+
+**▶ アプリを開く: https://renly24.github.io/kisu-marksheet/**
+
 2進法・10進法・16進法の問題を、共通テスト（旧センター試験）と同じ形式の **マークシート** で解く演習アプリです。
 
 - 解答欄は **0〜9 と a〜f の16択**。問題文の ア・イウ などの空欄に入る1文字ずつを、解答用紙の対応する行に塗りつぶします。
@@ -40,6 +44,14 @@ npm test
 ```
 
 問題生成器について、すべての解答が 0-9a-f の1文字ずつで空欄数と一致すること、変換結果が正しいこと、採点が正しいことを検証します。
+
+## CI/CD
+
+`.github/workflows/ci-cd.yml` で GitHub Actions を使っています。
+
+- プルリクエストと `main` への push のたびに `npm test` と構文チェックを実行。
+- `main` への push でテストが通ると、`index.html` `style.css` `js/` を GitHub Pages に自動デプロイ。
+- 初回のみ、リポジトリの Settings → Pages → Build and deployment の Source を **GitHub Actions** にしてください。
 
 ## ファイル構成
 
