@@ -43,7 +43,6 @@ kbd { font: 12px/1 "Noto Sans JP", sans-serif; border: 1px solid var(--line); bo
 .bar { position: sticky; top: 0; z-index: 5; background: var(--paper); border-bottom: 1px solid var(--line); }
 .bar-in { display: flex; align-items: center; gap: 16px; min-height: 60px; flex-wrap: wrap; }
 .timer { font: 700 26px/1 "Noto Sans JP", sans-serif; font-variant-numeric: tabular-nums; color: var(--g); }
-.timer.warn { color: var(--red); }
 .progress { color: var(--mute); font-size: 14px; }
 .sp { flex: 1; }
 
