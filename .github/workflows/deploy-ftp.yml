@@ -1,0 +1,104 @@
+name: Deploy to FTP server
+
+# main へ push すると、テストを通したうえで FTP サーバーの digital/kisu-marksheet に
+# アップロードする。公開 URL: http://e.gmobb.jp/omaesensei/digital/kisu-marksheet/
+# 他の教材（edu-*）と同じ構成。ただしこのアプリはビルド不要の静的サイトで、
+# 参照はすべて相対パスなので、ルートフォルダー（basePath）の設定は要らない。
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "ftp-deploy"
+  cancel-in-progress: false
+
+env:
+  # FTP サーバー上のアップロード先（ログイン直後のフォルダーからの相対パス）
+  REMOTE_DIR: digital/kisu-marksheet
+  # 公開 URL のパス部分。FTP のルートは http://e.gmobb.jp/omaesensei/ に対応する
+  BASE_PATH: /omaesensei/digital/kisu-marksheet
+  # サーバー証明書は発行元が不明なため、この証明書（SHA-1 指紋）だけを信頼する。
+  # サーバーの証明書が更新されたら、ftp-inspect の結果を見てここを更新する。
+  FTP_CERT_FINGERPRINT: "B1:F9:00:DB:E4:84:0B:B8:7B:28:0E:1D:29:A4:ED:FF:E6:4B:BE:B6"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      # 認証情報はリポジトリごとに登録が必要（Settings → Secrets and variables → Actions）
+      - name: Check FTP secrets
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASS: ${{ secrets.FTP_PASS }}
+        run: |
+          missing=""
+          for name in FTP_HOST FTP_USER FTP_PASS; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::リポジトリのシークレットが未登録です:$missing"
+            exit 1
+          fi
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      # テストが通らないものは公開しない
+      - name: Test
+        run: npm test
+
+      # 公開するのはアプリのファイルだけ（テストや package.json は載せない）
+      - name: Collect site files
+        run: |
+          mkdir -p out
+          cp -r index.html style.css js out/
+          find out -type f | sort
+
+      - name: Install lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      - name: Upload via FTPS
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASS }}
+        run: |
+          # シークレットを貼り付けたときに末尾へ入った改行・空白を取り除く
+          # （改行が残ると lftp のコマンドが途中で切れて接続できない）
+          FTP_HOST="${FTP_HOST//[[:space:]]/}"
+          FTP_USER="${FTP_USER//[[:space:]]/}"
+          export LFTP_PASSWORD="${LFTP_PASSWORD%%[$'\r\n']*}"
+          # --delete はアップロード先フォルダーの中だけに効く（他の教材には触れない）
+          lftp -c "
+            set net:timeout 30; set net:max-retries 2;
+            set ftp:ssl-force yes; set ftp:ssl-protect-data yes;
+            set ssl:verify-certificate yes;
+            set ssl:verify-certificate/$FTP_CERT_FINGERPRINT no;
+            open --env-password -u '$FTP_USER' '$FTP_HOST';
+            mirror --reverse --delete --verbose --parallel=4 out/ '$REMOTE_DIR/'"
+
+      - name: Check the published page
+        run: |
+          base="http://e.gmobb.jp$BASE_PATH"
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$base/")
+          echo "$code $base/"
+          test "$code" = 200
+          # ES Modules はサーバーが JavaScript の Content-Type で返さないと動かない
+          for f in js/app.js js/questions.js; do
+            type=$(curl -s -o /dev/null -w '%{content_type}' --max-time 30 "$base/$f")
+            echo "$f: $type"
+            case "$type" in
+              *javascript*|*ecmascript*) ;;
+              *) echo "::error::$f の Content-Type が JavaScript ではありません（$type）。ブラウザがモジュールを読み込めません"; exit 1 ;;
+            esac
+          done
+          echo "### Deployed: $base/" >> "$GITHUB_STEP_SUMMARY"

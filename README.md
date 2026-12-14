@@ -2,7 +2,7 @@
 
 [![CI/CD](https://github.com/renly24/kisu-marksheet/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/renly24/kisu-marksheet/actions/workflows/ci-cd.yml)
 
-**▶ アプリを開く: https://renly24.github.io/kisu-marksheet/**
+**▶ アプリを開く: http://e.gmobb.jp/omaesensei/digital/kisu-marksheet/** （GitHub Pages: https://renly24.github.io/kisu-marksheet/）
 
 2進法・10進法・16進法の問題を、共通テスト（旧センター試験）と同じ形式の **マークシート** で解く演習アプリです。
 
@@ -52,6 +52,8 @@ npm test
 
 - プルリクエストと `main` への push のたびに `npm test` と構文チェックを実行。
 - `main` への push でテストが通ると、`index.html` `style.css` `js/` を GitHub Pages に自動デプロイ。
+- `main` への push で、`.github/workflows/deploy-ftp.yml` が FTP サーバーの `digital/kisu-marksheet/` にも FTPS でアップロード（他の教材リポジトリと同じ構成）。公開 URL は http://e.gmobb.jp/omaesensei/digital/kisu-marksheet/ 。
+  - 事前に Settings → Secrets and variables → Actions に `FTP_HOST` `FTP_USER` `FTP_PASS` を登録してください（edu-deploy-workflows の「Sync FTP secrets to repositories」で `kisu-marksheet` を指定してコピーもできます）。
 - 初回のみ、リポジトリの Settings → Pages → Build and deployment の Source を **GitHub Actions** にしてください。
 
 ## ファイル構成
