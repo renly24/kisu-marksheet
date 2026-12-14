@@ -1,0 +1,12 @@
+{
+  "name": "kisu-marksheet",
+  "version": "1.0.0",
+  "private": true,
+  "description": "2進法・10進法・16進法の問題を共通テスト風マークシートで解く演習アプリ",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "start": "python3 -m http.server 8000"
+  },
+  "license": "MIT"
+}

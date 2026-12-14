@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>基数変換マーク演習</title>
+<meta name="claude:search" content="2進法・10進法・16進法の変換、2進数の演算、情報量の問題を、共通テスト形式のマークシートで解く演習アプリ。左に問題冊子、右に 0〜9 と a〜f の16個の選択肢が並ぶ緑色の解答欄があり、楕円をクリックかキー入力で塗りつぶす。採点すると正解の位置と解説が表示される。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">
+      <h1>基数変換マーク演習</h1>
+      <p>2進法・10進法・16進法の問題を、共通テストと同じマークシートで解く</p>
+    </div>
+    <form id="cfg" class="cfg">
+      <label>難易度
+        <select id="level"><option value="1">基礎</option><option value="2" selected>標準</option><option value="3">発展</option></select>
+      </label>
+      <label>問題数
+        <select id="count"><option>3</option><option>5</option><option selected>10</option><option>15</option></select>
+      </label>
+      <label>制限時間
+        <select id="limit"><option value="0">なし</option><option value="5">5分</option><option value="10" selected>10分</option><option value="20">20分</option></select>
+      </label>
+      <fieldset class="cats">
+        <legend>出題分野</legend>
+        <label><input type="checkbox" name="cat" value="conv" checked>基数変換</label>
+        <label><input type="checkbox" name="cat" value="calc" checked>演算</label>
+        <label><input type="checkbox" name="cat" value="info" checked>情報量</label>
+      </fieldset>
+      <button type="submit" class="btn light">新しい問題</button>
+    </form>
+  </div>
+</header>
+
+<div class="bar">
+  <div class="wrap bar-in">
+    <span id="timer" class="timer" aria-live="off">00:00</span>
+    <span id="progress" class="progress"></span>
+    <span class="sp"></span>
+    <button type="button" id="gradeBtn" class="btn">採点する</button>
+  </div>
+</div>
+
+<main class="wrap desk">
+  <section id="result" class="result" hidden></section>
+  <article id="book" class="book" aria-label="問題冊子"></article>
+  <aside class="sheet-wrap" aria-label="解答用紙">
+    <div class="sheet-head">
+      <h2>解答用紙</h2>
+      <button type="button" id="sheetToggle" class="btn ghost" aria-expanded="true">たたむ</button>
+      <p class="hint">楕円をクリック、または行を選んで <kbd>0</kbd>〜<kbd>9</kbd> <kbd>a</kbd>〜<kbd>f</kbd> キーでマーク。<kbd>↑</kbd><kbd>↓</kbd> で行移動、<kbd>Backspace</kbd> で消す。</p>
+    </div>
+    <div id="sheet" class="sheet"></div>
+  </aside>
+</main>
+
+<div id="modal" class="modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalMsg">
+    <p id="modalMsg"></p>
+    <div class="modal-btns">
+      <button type="button" class="btn ghost" id="modalNo">戻る</button>
+      <button type="button" class="btn" id="modalYes">採点する</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
