@@ -13,7 +13,7 @@ let st = load(KEY, null);
 let test = null;
 let result = null;
 
-const DEFAULTS = { level: 2, count: 10, limit: 10, cats: Object.keys(CATS) };
+const DEFAULTS = { level: 2, count: 10, cats: Object.keys(CATS) };
 
 /* ---------- 状態 ---------- */
 function newTest(settings, seed = newSeed()) {
@@ -99,11 +99,7 @@ function renderSheet() {
 }
 
 function renderBar() {
-  const limit = st.settings.limit * 60;
-  const t = limit ? Math.max(0, limit - st.elapsed) : st.elapsed;
-  const el = $('#timer');
-  el.textContent = (limit ? '残り ' : '経過 ') + fmt(t);
-  el.classList.toggle('warn', !!limit && !st.graded && t <= 60);
+  $('#timer').textContent = '経過 ' + fmt(st.elapsed);
   $('#progress').textContent = st.graded ? `解答時間 ${fmt(st.elapsed)}` : `マーク ${markedRows()} / ${totalRows()}`;
   $('#gradeBtn').disabled = st.graded;
   $('#gradeBtn').textContent = st.graded ? '採点済み' : '採点する';
@@ -134,12 +130,11 @@ function syncForm() {
   const s = st.settings;
   $('#level').value = s.level;
   $('#count').value = s.count;
-  $('#limit').value = s.limit;
   document.querySelectorAll('input[name=cat]').forEach((c) => (c.checked = s.cats.includes(c.value)));
 }
 function readForm() {
   const cats = [...document.querySelectorAll('input[name=cat]:checked')].map((c) => c.value);
-  return { level: +$('#level').value, count: +$('#count').value, limit: +$('#limit').value, cats: cats.length ? cats : ['conv'] };
+  return { level: +$('#level').value, count: +$('#count').value, cats: cats.length ? cats : ['conv'] };
 }
 
 /* ---------- マーク操作 ---------- */
@@ -265,8 +260,6 @@ $('#result').addEventListener('click', (e) => {
 setInterval(() => {
   if (!test || st.graded || document.hidden) return;
   st.elapsed++;
-  const limit = st.settings.limit * 60;
-  if (limit && st.elapsed >= limit) { st.elapsed = limit; doGrade(); return; }
   renderBar();
   if (st.elapsed % 5 === 0) save();
 }, 1000);
